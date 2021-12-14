@@ -1,0 +1,26 @@
+BasedOnStyle: Google
+IndentWidth: 4
+
+Language: Cpp
+ColumnLimit: 90
+PointerAlignment: Right
+AlignAfterOpenBracket: Align
+
+AlignConsecutiveAssignments: Consecutive
+AlignConsecutiveDeclarations: Consecutive
+AlignConsecutiveBitFields: Consecutive
+AlignConsecutiveMacros: Consecutive
+
+AlignTrailingComments: False
+
+AllowShortBlocksOnASingleLine: Never
+AllowShortIfStatementsOnASingleLine: Never
+
+AllowShortFunctionsOnASingleLine: None
+AllowShortLambdasOnASingleLine: None
+
+AllowShortLoopsOnASingleLine: True
+AllowShortCaseLabelsOnASingleLine: False
+AllowShortEnumsOnASingleLine: False
+
+BreakBeforeBraces: Linux
