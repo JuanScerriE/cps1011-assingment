@@ -8,20 +8,20 @@
 
 int main(void)
 {
-    int        arr[MAX_ARR_SIZE];
-    int        rev_arr[MAX_ARR_SIZE];
+    int arr[MAX_ARR_SIZE];
+    int rev_arr[MAX_ARR_SIZE];
     val_freq_t freq_arr[MAX_ARR_SIZE];
 
     /*
      * these counts are crucial both for addressing
      * the array and for validation
      */
-    size_t count      = 0;
-    size_t count_rev  = 0;
+    size_t count = 0;
+    size_t count_rev = 0;
     size_t count_freq = 0;
 
     unsigned int opt;
-    int          err;  // to deal with errors raised by scanf
+    int err;  // to deal with errors raised by scanf
     int istty = isatty(STDOUT_FILENO);  // to check if stdout is a file or the terminal
 
     do {
@@ -44,7 +44,7 @@ int main(void)
         }
 
         if (err < 0) {
-            fprintf(stderr, "FATAL: EOF or failure before conversion\n");
+            fprintf(stderr, "\nFATAL: EOF or failure before conversion\n");
             exit(EXIT_FAILURE);
         }
 
@@ -110,4 +110,6 @@ int main(void)
         }
 
     } while (opt != 7);
+
+    return 0;
 }
