@@ -6,8 +6,8 @@ ColumnLimit: 90
 PointerAlignment: Right
 AlignAfterOpenBracket: Align
 
-AlignConsecutiveAssignments: Consecutive
-AlignConsecutiveDeclarations: Consecutive
+AlignConsecutiveAssignments: None
+AlignConsecutiveDeclarations: None
 AlignConsecutiveBitFields: Consecutive
 AlignConsecutiveMacros: Consecutive
 
