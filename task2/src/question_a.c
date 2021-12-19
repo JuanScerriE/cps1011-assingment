@@ -48,11 +48,13 @@ void loadDT(DataTable_t *table, char *csv);
 void exportDT(DataTable_t *table, char *csv);
 void showDT(DataTable_t *table);
 DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t y);
-DataTable_t *mutateDT(DataTable_t *table, size_t col, Cell_t (*fpt)(Cell_t));
+DataTable_t *mutateDT(DataTable_t *table, size_t col, Cell_t (*fpt)(Cell_t, char));
 
 static int fgetw(char *str, int nitems, FILE *stream);
 static void printec(FILE *stream, char *string);
 static void printen(FILE *stream, char *string);
+
+Cell_t test(Cell_t cell, char type);
 
 int main(void)
 {
@@ -72,13 +74,34 @@ int main(void)
     showDT(table);
     exportDT(table, "output.csv");
 
-	DataTable_t *table2 = projectDT(table, 2, 4, 5, 7);
+    DataTable_t *table2 = projectDT(table, 2, 4, 5, 7);
     showDT(table2);
 
+    table = mutateDT(table, 0, test);
+    table = mutateDT(table, 4, test);
+    showDT(table);
+
     deinitDT(table);
-	deinitDT(table2);
+    deinitDT(table2);
 
     return 0;
+}
+
+Cell_t test(Cell_t cell, char type)
+{
+    Cell_t ret_cell;
+
+    if (type == 'd') {
+        ret_cell.decimal = cell.decimal * 0.0;
+    } else if (type == 's') {
+        for (size_t i = 0; i < strlen(cell.string); i++) {
+            ret_cell.string[i] = cell.string[i] + 2;
+        }
+    } else {
+        return cell;
+    }
+
+    return ret_cell;
 }
 
 DataTable_t *initDT(Field_t *fields, size_t num)
@@ -497,42 +520,42 @@ DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t 
         return NULL;
     }
 
-	Field_t fields[n - m + 1];
+    Field_t fields[n - m + 1];
 
-	for (size_t i = m, j = 0; i <= n; i++, j++) {
-		fields[j] = table->fields[i];
-	}
-	
-	DataTable_t *projection = initDT(fields, n - m + 1);
+    for (size_t i = m, j = 0; i <= n; i++, j++) {
+        fields[j] = table->fields[i];
+    }
 
-	for (size_t i = x, r = 0; i <= y; i++, r++) {
-		for (size_t j = m, c = 0; j <= n; j++, c++) {
-			// unions similar to structs are treated as vairables,
-			// so the whole union is copied.
-			projection->cells[c][r] = table->cells[j][i];	
-		}
-	}
+    DataTable_t *projection = initDT(fields, n - m + 1);
 
-	projection->m_cols = n - m + 1;
-	projection->m_rows = y - x + 1;
+    for (size_t i = x, r = 0; i <= y; i++, r++) {
+        for (size_t j = m, c = 0; j <= n; j++, c++) {
+            // unions similar to structs are treated as vairables,
+            // so the whole union is copied.
+            projection->cells[c][r] = table->cells[j][i];
+        }
+    }
 
-	return projection;
+    projection->m_cols = n - m + 1;
+    projection->m_rows = y - x + 1;
+
+    return projection;
 }
 
+DataTable_t *mutateDT(DataTable_t *table, size_t col, Cell_t (*fpt)(Cell_t, char))
+{
+    if (col < 0 || col >= table->m_cols) {
+        return NULL;
+    }
 
-DataTable_t *mutateDT(DataTable_t *table, size_t col, Cell_t (*fpt)(Cell_t)) {
-	if (col < 0 || col >= table->m_cols) {
-		return NULL;
-	}
+    // this is effectively it the only issue that I have is if it is to treat
+    // this a double or a string. I guess that would be left up to the
+    // developer implementing the api to ensure that his function checks what
+    // kind of data there in the specified column. Or that at least he know
+    // that the data can have multiple types.
+    for (size_t i = 0; i < table->m_rows; i++) {
+        table->cells[col][i] = fpt(table->cells[col][i], table->fields[col].type);
+    }
 
-	// this is effectively it the only issue that I have is if it is to treat
-	// this a double or a string. I guess that would be left up to the
-	// developer implementing the api to ensure that his function checks what
-	// kind of data there in the specified column. Or that at least he know
-	// that the data can have multiple types.
-	for (size_t i = 0; i < table->m_rows; i++) {
-		table->cells[col][i] = fpt(table->cells[col][i]);
-	}
-
-	return table;
+    return table;
 }
