@@ -1,6 +1,6 @@
-#include "question_a.h"
-
 #include <stdio.h>
+
+#include "question_a.h"
 
 #define MAX_ARRAY_SIZE 200
 
@@ -10,9 +10,9 @@ int main(int argc, char *argv[])
     int nums_rev[MAX_ARRAY_SIZE];
     size_t count = init_array(nums, MAX_ARRAY_SIZE);
 
-	reverse(nums_rev, nums, count);
+    reverse(nums_rev, nums, count);
 
-	fprintf(stderr, "Output Source: ");
+    fprintf(stderr, "Output Source: ");
 
     for (size_t i = 0; i < count; i++) {
         fprintf(stderr, "%d ", nums[i]);
@@ -20,7 +20,7 @@ int main(int argc, char *argv[])
 
     fprintf(stderr, "\n");
 
-	fprintf(stderr, "Output Destination: ");
+    fprintf(stderr, "Output Destination: ");
 
     for (size_t i = 0; i < count; i++) {
         fprintf(stderr, "%d ", nums_rev[i]);

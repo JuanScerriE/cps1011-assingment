@@ -21,7 +21,7 @@ int main(void)
     size_t count_freq = 0;
 
     unsigned int opt;
-    int err;  // to deal with errors raised by scanf
+    int err;                            // to deal with errors raised by scanf
     int istty = isatty(STDOUT_FILENO);  // to check if stdout is a file or the terminal
 
     do {

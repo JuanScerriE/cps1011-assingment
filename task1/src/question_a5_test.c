@@ -1,6 +1,6 @@
-#include "question_a.h"
-
 #include <stddef.h>
+
+#include "question_a.h"
 
 #define MAX_ARRAY_SIZE 200
 

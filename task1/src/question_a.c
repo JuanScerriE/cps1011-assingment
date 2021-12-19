@@ -37,8 +37,7 @@ size_t init_array(int *arr, const size_t max_size)
         }
     }
 
-    if (count == max_size)
-        fprintf(stderr, "ERROR: Maximum reached\n");
+    if (count == max_size) fprintf(stderr, "ERROR: Maximum reached\n");
 
     return count;
 }
