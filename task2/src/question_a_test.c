@@ -1,5 +1,6 @@
 #include "question_a.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -87,7 +88,6 @@ int main(void)
         exit(EXIT_FAILURE);
     }
 
-
     deinitDT(table);
     deinitDT(table2);
 
@@ -102,7 +102,8 @@ Cell_t test(Cell_t cell, Type_t type)
         ret_cell.decimal = cell.decimal * 0.0;
     } else if (type == STRING) {
         for (size_t i = 0; i < strlen(cell.string); i++) {
-			// note when cell.string[i] = 'Z', 'Z' + 2 = '\\' and this is handled properly.
+            // note when cell.string[i] = 'Z', 'Z' + 2 = '\\' and this is handled
+            // properly.
             ret_cell.string[i] = cell.string[i] + 2;
         }
     } else {

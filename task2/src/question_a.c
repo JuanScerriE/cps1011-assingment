@@ -9,79 +9,33 @@ size_t erow;
 size_t ecol;
 Error_t errnoDT;
 
-Cell_t test(Cell_t cell, Type_t type);
+static int fgetw(char *str, int nitems, FILE *stream);
+static void printec(FILE *stream, char *string);
+static void printen(FILE *stream, char *string);
+static void seterrno(Error_t err, size_t row, size_t col);
 
-int main(void)
+DataTable_t *initDT(Field_t *fields, size_t size)
 {
-    Field_t labels[MAX_COLS] = {{"hello", DOUBLE}, {"world", DOUBLE}, {"I", DOUBLE},
-                                {"am", STRING},    {"six", STRING},   {"paths", STRING}};
-
-    DataTable_t *table = initDT(labels, MAX_COLS);
-
-    /* printf("%lu\n", sizeof(Cell_t)); */
-    /* printf("%lu\n", sizeof(DataTable_t)); */
-
-    /* for (size_t i = 0; i < MAX_COLS; i++) { */
-    /*     printf("%s\n", table->fields[i].label); */
-    /* } */
-
-    /* FILE *fpr = fopen("data.csv", "r"); */
-
-    if (loadDT(table, "data.csv")) {
-        fprintf(stderr, "ERROR: %d\n", errnoDT);
+    if (size > MAX_COLS) {
+        seterrno(EMCOL, 0, 0);
+        return NULL;
     }
 
-    showDT(table);
-
-    /* FILE *fpw = fopen("output.csv", "r"); */
-
-    exportDT(table, "output.csv");
-
-    DataTable_t *table2 = projectDT(table, 2, 4, 5, 7);
-    showDT(table2);
-
-    table = mutateDT(table, 0, test);
-    table = mutateDT(table, 4, test);
-    showDT(table);
-
-    deinitDT(table);
-    deinitDT(table2);
-
-    return 0;
-}
-
-Cell_t test(Cell_t cell, Type_t type)
-{
-    Cell_t ret_cell;
-
-    if (type == DOUBLE) {
-        ret_cell.decimal = cell.decimal * 0.0;
-    } else if (type == STRING) {
-        for (size_t i = 0; i < strlen(cell.string); i++) {
-            ret_cell.string[i] = cell.string[i] + 2;
-        }
-    } else {
-        return cell;
-    }
-
-    return ret_cell;
-}
-
-DataTable_t *initDT(Field_t *fields, size_t max_cols)
-{
     DataTable_t *table = (DataTable_t *)malloc(sizeof(DataTable_t));
 
     if (table == NULL) {
+        seterrno(ETABLE, 0, 0);
         return NULL;
     }
 
     size_t string_len;
 
-    for (size_t i = 0; i < max_cols; i++) {
+    for (size_t i = 0; i < size; i++) {
         // assuming that labels are correct strings
         string_len = strlen(fields[i].label);
 
         if (string_len >= MAX_STRING_LEN) {
+			seterrno(ELEN, 0, 0);
             free(table);
             return NULL;
         }
@@ -95,7 +49,7 @@ DataTable_t *initDT(Field_t *fields, size_t max_cols)
     }
 
     table->act_rows = 0;
-    table->max_cols = max_cols;
+    table->max_cols = size;
 
     return table;
 }
@@ -157,8 +111,10 @@ int loadDT(DataTable_t *table, char *file)
             } else if (ch == '+' || ch == '-' || ch == '.' || isnumber(ch)) {  // double
                 char *offset = 0;
                 dtmp = strtod(lbuff + i, &offset);
+                // I could check ERANGE to check if an overflow or underflow
+                // happened but this is not necessary since underflow and
+                // overflow for strtod are well-defined cases.
 
-                // TODO(juan): make sure to check for ERANGE later on
                 if (*offset != ',' && *offset != '\n' && *offset != '\0') {
                     seterrno(EPARSE, col, row);
                     fclose(csv);
@@ -283,23 +239,24 @@ int showDT(DataTable_t *table)
         seterrno(ETABLE, 0, 0);
         return 1;
     }
-
-    int max = 10;
     // TODO(juan): make max have at least a minimum of 10 characters
     // and that's a minimum.
+
+    // since snprintf() reads size - 1 we need 11 to get 10 meaningful characters
+    int max = 10 + 1;
     size_t max_rows = 10;
     char output[max];
 
-    char seps[max + 1];
-    char dots[max + 1];
+    char seps[max];
+    char dots[max];
 
     for (size_t i = 0; i < max; i++) {
         seps[i] = '-';
         dots[i] = '.';
     }
 
-    seps[max] = '\0';
-    dots[max] = '\0';
+    seps[max - 1] = '\0';
+    dots[max - 1] = '\0';
 
     for (size_t i = 0; i < table->max_cols; i++) {
         if (snprintf(output, max, "\"%s\"", table->fields[i].label) >= max) {
@@ -415,6 +372,10 @@ DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t 
     }
 
     DataTable_t *projection = initDT(fields, n - m + 1);
+
+    if (projection == NULL) {
+        return NULL;
+    }
 
     for (size_t i = x, r = 0; i <= y; i++, r++) {
         for (size_t j = m, c = 0; j <= n; j++, c++) {
