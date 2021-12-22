@@ -101,13 +101,44 @@ int loadDT(DataTable_t *table, char *file)
 
         for (size_t i = 0; i < size; i++) {
             ch = lbuff[i];
-            /* fprintf(stderr, "ch: %c\n", ch); */
 
-            if (ch == '\n') {  // new row
+            if (ch == '\n') {            // new row
+                if (doublecomma == 1) {  // dealing with empty cells
+                    if (col >= MAX_COLS) {
+                        seterrno(EMCOL, 0, 0);
+                        fclose(csv);
+                        return 1;
+                    }
+
+                    if (table->fields[col].type == DOUBLE) {
+                        table->cells[col][row].decimal = 0.0;
+                    } else if (table->fields[col].type == STRING) {
+                        table->cells[col][row].string[0] = '\0';
+                    } else {
+                        seterrno(ETYPE, col, row);
+                        fclose(csv);
+                        return 1;
+                    }
+                }
+
+                while (col < table->max_cols - 1) {
+                    col++;
+
+                    if (table->fields[col].type == DOUBLE) {
+                        table->cells[col][row].decimal = 0.0;
+                    } else if (table->fields[col].type == STRING) {
+                        table->cells[col][row].string[0] = '\0';
+                    } else {
+                        seterrno(ETYPE, col, row);
+                        fclose(csv);
+                        return 1;
+                    }
+                }
+
                 row++;
                 col = 0;
-                doublecomma = 0;
-            } else if (ch == ',') {  // new column
+                doublecomma = 1;
+            } else if (ch == ',') {      // new column
                 if (doublecomma == 1) {  // dealing with empty cells
                     if (col >= MAX_COLS) {
                         seterrno(EMCOL, 0, 0);
@@ -127,7 +158,7 @@ int loadDT(DataTable_t *table, char *file)
                 }
                 col++;
                 doublecomma = 1;
-            } else if (ch == ' ' || ch == '\t') { // only leading white space is ingored
+            } else if (ch == ' ' || ch == '\t') {  // only leading white space is ingored
                 // do nothing
             } else if (ch == '+' || ch == '-' || ch == '.' || isnumber(ch)) {  // double
                 char *offset = 0;
@@ -136,8 +167,8 @@ int loadDT(DataTable_t *table, char *file)
                 // happened but this is not necessary since underflow and
                 // overflow for strtod are well-defined cases.
 
-				// trailing white space will cause the function to return
-				// an error for doubles.
+                // trailing white space will cause the function to return
+                // an error for doubles.
                 if (*offset != ',' && *offset != '\n' && *offset != '\0') {
                     seterrno(EPARSE, col, row);
                     fclose(csv);
@@ -165,8 +196,8 @@ int loadDT(DataTable_t *table, char *file)
                 int offset = 0;
                 int full_char_i = 0;
 
-				// in this case you cannot just overlook spaces and tabs because they might be
-				// part of the string
+                // in this case you cannot just overlook spaces and tabs because they
+                // might be part of the string
                 while ((ch = lbuff[i + offset]) != ',' && ch != '\n' && ch != '\0' &&
                        full_char_i < MAX_STRING_LEN - 1) {
                     if (ch == '\\') {
