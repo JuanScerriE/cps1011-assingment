@@ -791,3 +791,5 @@ DataTable_t *mutateDT(DataTable_t *table, size_t col, void (*fpt)(Cell_t *, Type
 
     return table;
 }
+
+#undef SETERRNO
