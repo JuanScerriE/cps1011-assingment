@@ -19,7 +19,7 @@ int main(void)
         exit(EXIT_FAILURE);
     }
 
-    if (loadDT(table, "test_data.csv")) {
+    if (loadDT(table, "test_data_2a.csv")) {
         fprintf(stderr, "Error at column: %lu and row: %lu\n", ecol, erow);
 
         switch (errnoDT) {
@@ -83,7 +83,7 @@ int main(void)
     table = mutateDT(table, 0, test);
     table = mutateDT(table, 3, test);
 
-    if (exportDT(table, "test_output.csv")) {
+    if (exportDT(table, "output_2a.csv")) {
         fprintf(stderr, "ERROR: could not open file\n");
         exit(EXIT_FAILURE);
     }
