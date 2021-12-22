@@ -60,7 +60,7 @@ task2/build $ cmake ..
 task2/build $ make
 ```
 
-This generates 8 exectuables. Which are the following:
+This generates 8 executables. Which are the following:
 
 ```
 Task 1 (task1/build)    Task2 (task2/build)
@@ -74,7 +74,7 @@ Task 1 (task1/build)    Task2 (task2/build)
 ```
 
 To execute the following binaries you must go into the build directory of the
-respective task and type the following command where you must substitue
+respective task and type the following command where you must substitute
 `{name_of_binary}` with one of the binaries described above.
 
 ```
