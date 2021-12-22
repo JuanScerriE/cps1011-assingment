@@ -303,8 +303,6 @@ int showDT(DataTable_t *table)
         seterrno(ETABLE, 0, 0);
         return 1;
     }
-    // TODO(juan): make max have at least a minimum of 10 characters
-    // and that's a minimum.
 
     // since snprintf() reads size - 1 we need 11 to get 10 meaningful characters
     int max = 10 + 1;
@@ -323,11 +321,10 @@ int showDT(DataTable_t *table)
     dots[max - 1] = '\0';
 
     for (size_t i = 0; i < table->max_cols; i++) {
-        if (snprintf(output, max, "\"%s\"", table->fields[i].label) >= max) {
-            output[max - 1 - 1] = '\"';
+        if (snprintf(output, max, "%s", table->fields[i].label) >= max) {
+            output[max - 1 - 1] = '.';
             output[max - 1 - 2] = '.';
             output[max - 1 - 3] = '.';
-            output[max - 1 - 4] = '.';
         }
 
         if (i == table->max_cols - 1) {
@@ -354,11 +351,10 @@ int showDT(DataTable_t *table)
                     snprintf(output, max, "%.*e", max - 8, table->cells[j][i].decimal);
                 }
             } else if (table->fields[j].type == STRING) {
-                if (snprintf(output, max, "\"%s\"", table->cells[j][i].string) >= max) {
-                    output[max - 1 - 1] = '\"';
+                if (snprintf(output, max, "%s", table->cells[j][i].string) >= max) {
+                    output[max - 1 - 1] = '.';
                     output[max - 1 - 2] = '.';
                     output[max - 1 - 3] = '.';
-                    output[max - 1 - 4] = '.';
                 }
             }
 
@@ -387,12 +383,11 @@ int showDT(DataTable_t *table)
                              table->cells[j][table->act_rows - 1].decimal);
                 }
             } else if (table->fields[j].type == STRING) {
-                if (snprintf(output, max, "\"%s\"",
+                if (snprintf(output, max, "%s",
                              table->cells[j][table->act_rows - 1].string) >= max) {
-                    output[max - 1 - 1] = '\"';
+                    output[max - 1 - 1] = '.';
                     output[max - 1 - 2] = '.';
                     output[max - 1 - 3] = '.';
-                    output[max - 1 - 4] = '.';
                 }
             }
 
