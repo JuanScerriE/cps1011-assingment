@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
 
 size_t erow;
 size_t ecol;
@@ -54,7 +55,12 @@ DataTable_t *initDT(Field_t *fields, size_t size)
     return table;
 }
 
-void deinitDT(DataTable_t *table) { free(table); }
+void deinitDT(DataTable_t *table)
+{
+    if (table != NULL) {
+        free(table);
+    }
+}
 
 int loadDT(DataTable_t *table, char *file)
 {

@@ -47,12 +47,12 @@ typedef struct {
 /*
  * Operation: initialize an array with the required size.
  *
- * Pre-conditions: none.
+ * Pre-conditions: enough memory.
  *
  * Parameters: 'fields' is an array, 'size' is the size of the array.
  *
- * Post-condition: the function will return a valid DataTable_t pointer
- * if there is enough memory. Otherwise, a NULL pointer is returned.
+ * Post-condition: the function will return a valid DataTable_t pointer if
+ * there is enough memory. Otherwise, a NULL pointer is returned.
  *
  * Possible errors: EMEM
  */
@@ -61,8 +61,8 @@ DataTable_t *initDT(Field_t *fields, size_t size);
 /*
  * Operation: frees any allocated table.
  *
- * Pre-condition: none of the dynamically allocated elements within a table
- * must have been freed before.
+ * Pre-condition: the dynamically allocated elements within a table
+ * must have not been freed. The table itself must have not been freed.
  *
  * Parameters: pointer to DataTable_t struct.
  *
@@ -74,8 +74,8 @@ void deinitDT(DataTable_t *table);
 /*
  * Operation: parse a csv file and populate a DataTable_t struct.
  *
- * Pre-condition: an allocated table and a csv file which follows the bound
- * (maximum number of columns) and type specified during initialization.
+ * Pre-condition: an allocated table and a csv file which follows the bounds
+ * (e.g. maximum number of columns) and type specified during initialization.
  *
  * Parameters: an initialized table and a string which refers to a csv file
  * (e.g. "test_data_2a.csv").
@@ -105,9 +105,8 @@ int loadDT(DataTable_t *table, char *csv_file);
 int exportDT(DataTable_t *table, char *csv_file);
 
 /*
- * Operation: this function prints an initialized table in tabular format.
- * Column width is 12 characters long. (To account for 2 double quotes at the
- * beginning and end of every element which is a string.)
+ * Operation: this function prints an initialized table in a tabular format.
+ * The column width is 10 characters long.
  *
  * Pre-condition: table must be initialized.
  *
@@ -137,23 +136,23 @@ int showDT(DataTable_t *table);
 DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t y);
 
 /*
- * Operation: this function will aid the user of the library to mutate
- * the contents in a specific column by providing their own function.
+ * Operation: this function will aid the user of the library to mutate the
+ * contents in a specific column by providing their own function.
  *
- * Pre-condition: the table must be initialized, the column must within
- * be a valid column index within the table. The provided function
- * must follow specified signature.
+ * Pre-condition: the table must be initialized, the column must within be a
+ * valid column index within the table. The provided function must follow
+ * specified signature.
  *
- * Parameters: an initialized table, a valid column index and
- * a valid function pointer.
+ * Parameters: an initialized table, a valid column index and a valid function
+ * pointer.
  *
  * Post-condition: the function will return a valid pointer to the modified
  * table if successful. Otherwise, it will return a NULL pointer.
  *
  * Possible errors: ENULL, EBOUND
  *
- * N.B.: the user of the library must make sure that the function provided
- * is safe e.g. any resizing of the strings must be handled appropriately.
+ * N.B.: the user of the library must make sure that the function provided is
+ * safe e.g. any resizing of the strings must be handled appropriately.
  */
 DataTable_t *mutateDT(DataTable_t *table, size_t col, void (*fpt)(Cell_t *, Type_t));
 
