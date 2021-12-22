@@ -3,28 +3,23 @@
 
 #include <stddef.h>
 
-#define BUFF_SIZE 1024
-
-#define STRING_SIZE 16
-#define TABLE_ROWS_SIZE 32
-#define BLOCK_BUFF_SIZE 1024
-
-#define EMEM 1    // error: memory allocation failed
-#define EFILE 2   // error: opening file failed
-#define EPARSE 3  // error: parsing failure
-#define ETYPE 4   // error: unkown type
-#define EBOUND 5  // error: out of bounds
+#define STRING_SIZE 64
+#define TABLE_ROWS_SIZE 64
 
 extern size_t erow;
 extern size_t ecol;
 
-typedef struct Block Block_t;
+typedef enum {
+	ENULL, // error: null pointer
+	EMEM, // error: memory allocation failed
+	EIO, // error: io operation failed
+	ETYPE, // error: unknown/invalid type detected
+	EBOUND, // error: exceeded some bound (e.g. maximum columns)
+	EPARSE, // error: parsing failed
+	EORDER, // error: parameters of projectDT() must be m <= n and x <= y
+} Error_t;
 
-struct Block {
-    char buff[BLOCK_BUFF_SIZE];
-    Block_t *prev;
-    Block_t *next;
-};
+extern Error_t errnoDT;
 
 typedef enum {
     DOUBLE,
@@ -32,8 +27,8 @@ typedef enum {
 } Type_t;
 
 typedef union {
-    char *string;
-    double decimal;
+    char *str;
+    double dbl;
 } Cell_t;
 
 typedef struct {
