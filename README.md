@@ -75,8 +75,7 @@ Task 1 (task1/build)    Task2 (task2/build)
 
 To execute the following binaries you must go into the build directory of the
 respective task and type the following command where you must substitue
-`{name_of_binary}` with one of the binaries described above, along with being
-in the correct directory
+`{name_of_binary}` with one of the binaries described above.
 
 ```
 {task1/task2}/build $ ./{name_of_binary}
