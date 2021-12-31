@@ -4,7 +4,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* void test(Cell_t *cell, Type_t type); */
 Cell_t test(Cell_t cell, Type_t type);
 
 int main(void)
@@ -72,17 +71,6 @@ int main(void)
 
     return 0;
 }
-
-/* void test(Cell_t *cell, Type_t type) */
-/* { */
-/*     if (type == DOUBLE) { */
-/*         cell->dbl = cell->dbl * 0.0; */
-/*     } else if (type == STRING) { */
-/*         for (size_t i = 0; i < strlen(cell->str); i++) { */
-/*             cell->str[i] = cell->str[i] + 2; */
-/*         } */
-/*     } */
-/* } */
 
 Cell_t test(Cell_t cell, Type_t type)
 {
