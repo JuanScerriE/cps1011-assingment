@@ -1,10 +1,10 @@
 #include "question_a.h"
 
 #include <ctype.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <limits.h>
 
 size_t erow;
 size_t ecol;
@@ -25,7 +25,7 @@ DataTable_t *initDT(Field_t *fields, size_t size)
     DataTable_t *table = (DataTable_t *)malloc(sizeof(DataTable_t));
 
     if (table == NULL) {
-        seterrno(ETABLE, 0, 0);
+        seterrno(EMEM, 0, 0);
         return NULL;
     }
 
@@ -41,11 +41,10 @@ DataTable_t *initDT(Field_t *fields, size_t size)
             return NULL;
         }
 
-        strncpy(
-            table->fields[i].label, fields[i].label,
-            string_len);  // strncpy return need not be checked and the string need not be
-                          // null terminated because the label must always be smaller than
-                          // MAX_STRING_LEN hence allowing at least one space for a \0
+        // strncpy return need not be checked and the string need not be
+        // null terminated because the label must always be smaller than
+        // MAX_STRING_LEN hence allowing at least one space for a \0
+        strncpy(table->fields[i].label, fields[i].label, string_len + 1);
         table->fields[i].type = fields[i].type;
     }
 
@@ -65,14 +64,14 @@ void deinitDT(DataTable_t *table)
 int loadDT(DataTable_t *table, char *file)
 {
     if (table == NULL) {
-        seterrno(ETABLE, 0, 0);
+        seterrno(ENULL, 0, 0);
         return 1;
     }
 
     FILE *csv = fopen(file, "r");
 
     if (csv == NULL) {
-        seterrno(EFILE, 0, 0);
+        seterrno(EIO, 0, 0);
         return 1;
     }
 
@@ -88,15 +87,14 @@ int loadDT(DataTable_t *table, char *file)
     char stmp[MAX_STRING_LEN];  // temporary string
 
     int eof;
-    short doublecomma = 0;
+    short empty = 0;
 
     do {
         eof = fgetw(lbuff, BUFF_SIZE, csv);
 
-        // so effectively if strlen(lbuff) is 0
-        // that implies that something could not fit
-        // within the stipulated buffer size for now we will
-        // crash
+        // if strlen(lbuff) is 0, that implies
+        // that an element could not fit
+        // within the stipulated buffer size
         size = strlen(lbuff);
 
         if (size == 0) {
@@ -108,9 +106,9 @@ int loadDT(DataTable_t *table, char *file)
         for (size_t i = 0; i < size; i++) {
             ch = lbuff[i];
 
-            if (ch == '\n') {            // new row
-                if (doublecomma == 1) {  // dealing with empty cells
-                    if (col >= MAX_COLS) {
+            if (ch == '\n') {      // new row
+                if (empty == 1) {  // dealing with empty cells
+                    if (col >= table->max_cols) {
                         seterrno(EMCOL, 0, 0);
                         fclose(csv);
                         return 1;
@@ -142,11 +140,18 @@ int loadDT(DataTable_t *table, char *file)
                 }
 
                 row++;
+
+                if (row >= MAX_CELLS_PER_COL) {
+                    seterrno(EMROW, 0, 0);
+                    fclose(csv);
+                    return 1;
+                }
+
                 col = 0;
-                doublecomma = 1;
-            } else if (ch == ',') {      // new column
-                if (doublecomma == 1) {  // dealing with empty cells
-                    if (col >= MAX_COLS) {
+                empty = 1;
+            } else if (ch == ',') {  // new column
+                if (empty == 1) {    // dealing with empty cells
+                    if (col >= table->max_cols) {
                         seterrno(EMCOL, 0, 0);
                         fclose(csv);
                         return 1;
@@ -162,17 +167,21 @@ int loadDT(DataTable_t *table, char *file)
                         return 1;
                     }
                 }
+
                 col++;
-                doublecomma = 1;
-            } else if (ch == ' ' || ch == '\t') {  // only leading white space is ingored
+
+                if (col >= table->max_cols) {
+                    seterrno(EMCOL, col, row);
+                    fclose(csv);
+                    return 1;
+                }
+
+                empty = 1;
+            } else if (ch == ' ' || ch == '\t') {  // only leading white space is ignored
                 // do nothing
             } else if (ch == '+' || ch == '-' || ch == '.' || isnumber(ch)) {  // double
                 char *offset = 0;
                 dtmp = strtod(lbuff + i, &offset);
-                // I could check ERANGE to check if an overflow or underflow
-                // happened but this is not necessary since underflow and
-                // overflow for strtod are well-defined cases.
-
                 // trailing white space will cause the function to return
                 // an error for doubles.
                 if (*offset != ',' && *offset != '\n' && *offset != '\0') {
@@ -180,13 +189,7 @@ int loadDT(DataTable_t *table, char *file)
                     fclose(csv);
                     return 1;
                 } else {
-                    i = offset - lbuff - 1;
-                }
-
-                if (col >= MAX_COLS) {
-                    seterrno(EMCOL, 0, 0);
-                    fclose(csv);
-                    return 1;
+                    i = offset - lbuff - 1;  // -1 because of i++ in for loop
                 }
 
                 if (table->fields[col].type == DOUBLE) {
@@ -197,15 +200,17 @@ int loadDT(DataTable_t *table, char *file)
                     return 1;
                 }
 
-                doublecomma = 0;
+                empty = 0;
             } else {  // string
                 int offset = 0;
+
+                // keep track of actual characters because of escaped characters
                 int full_char_i = 0;
 
                 // in this case you cannot just overlook spaces and tabs because they
                 // might be part of the string
                 while ((ch = lbuff[i + offset]) != ',' && ch != '\n' && ch != '\0' &&
-                       full_char_i < MAX_STRING_LEN - 1) {
+                       full_char_i < MAX_STRING_LEN) {
                     if (ch == '\\') {
                         ch = lbuff[i + ++offset];
 
@@ -225,20 +230,14 @@ int loadDT(DataTable_t *table, char *file)
                     offset++;
                 }
 
-                i = i + offset - 1;
-                stmp[full_char_i++] = '\0';
-
                 if (full_char_i >= MAX_STRING_LEN) {
                     seterrno(ELEN, col, row);
                     fclose(csv);
                     return 1;
                 }
 
-                if (col >= MAX_COLS) {
-                    seterrno(EMCOL, 0, 0);
-                    fclose(csv);
-                    return 1;
-                }
+                i = i + offset - 1;
+                stmp[full_char_i++] = '\0';
 
                 if (table->fields[col].type == STRING) {
                     strncpy(table->cells[col][row].string, stmp, MAX_STRING_LEN);
@@ -248,7 +247,7 @@ int loadDT(DataTable_t *table, char *file)
                     return 1;
                 }
 
-                doublecomma = 0;
+                empty = 0;
             }
         }
     } while (eof == 0);
@@ -263,14 +262,14 @@ int loadDT(DataTable_t *table, char *file)
 int exportDT(DataTable_t *table, char *file)
 {
     if (table == NULL) {
-        seterrno(ETABLE, 0, 0);
+        seterrno(ENULL, 0, 0);
         return 1;
     }
 
     FILE *csv = fopen(file, "w");
 
     if (csv == NULL) {
-        seterrno(EFILE, 0, 0);
+        seterrno(EIO, 0, 0);
         return 1;
     }
 
@@ -300,7 +299,7 @@ int exportDT(DataTable_t *table, char *file)
 int showDT(DataTable_t *table)
 {
     if (table == NULL) {
-        seterrno(ETABLE, 0, 0);
+        seterrno(ENULL, 0, 0);
         return 1;
     }
 
@@ -346,9 +345,11 @@ int showDT(DataTable_t *table)
         for (size_t j = 0; j < table->max_cols; j++) {
             if (table->fields[j].type == DOUBLE) {
                 if (snprintf(output, max, "%.2lf", table->cells[j][i].decimal) >= max) {
-                    // 1.(2 digit)e(+/-)(4 digits)
+                    // 1.(2 digits)e(+/-)(4 digits)
                     // 1 + 1 + 2 + 1 + 1 + 4 = 10
-                    snprintf(output, max, "%.*e", max - 8, table->cells[j][i].decimal);
+					// max - 8 - 1 <- (-1) because max = 10 + 1 to account for \0
+                    snprintf(output, max, "%.*e", max - 8 - 1,
+                             table->cells[j][i].decimal);
                 }
             } else if (table->fields[j].type == STRING) {
                 if (snprintf(output, max, "%s", table->cells[j][i].string) >= max) {
@@ -379,7 +380,7 @@ int showDT(DataTable_t *table)
             if (table->fields[j].type == DOUBLE) {
                 if (snprintf(output, max, "%.2lf",
                              table->cells[j][table->act_rows - 1].decimal) >= max) {
-                    snprintf(output, max, "%.*e", max - 8,
+                    snprintf(output, max, "%.*e", max - 8 - 1,
                              table->cells[j][table->act_rows - 1].decimal);
                 }
             } else if (table->fields[j].type == STRING) {
@@ -405,7 +406,7 @@ int showDT(DataTable_t *table)
 DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t y)
 {
     if (table == NULL) {
-        seterrno(ETABLE, 0, 0);
+        seterrno(ENULL, 0, 0);
         return NULL;
     }
 
@@ -424,15 +425,16 @@ DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t 
         return NULL;
     }
 
-    Field_t fields[n - m + 1];
+    /* Field_t fields[n - m + 1]; */
 
-    for (size_t i = m, j = 0; i <= n; i++, j++) {
-        fields[j] = table->fields[i];
-    }
+    /* for (size_t i = m, j = 0; i <= n; i++, j++) { */
+    /*     fields[j] = table->fields[i]; */
+    /* } */
 
-    DataTable_t *projection = initDT(fields, n - m + 1);
+    DataTable_t *projection = initDT(table->fields + m, n - m + 1);
 
     if (projection == NULL) {
+        seterrno(EMEM, 0, 0);
         return NULL;
     }
 
@@ -453,7 +455,7 @@ DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t 
 DataTable_t *mutateDT(DataTable_t *table, size_t col, Cell_t (*fpt)(Cell_t, Type_t))
 {
     if (table == NULL) {
-        seterrno(ETABLE, 0, 0);
+        seterrno(ENULL, 0, 0);
         return NULL;
     }
 

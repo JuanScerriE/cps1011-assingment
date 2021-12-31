@@ -23,10 +23,13 @@ int main(void)
         fprintf(stderr, "Error at column: %lu and row: %lu\n", ecol, erow);
 
         switch (errnoDT) {
-            case ETABLE:
-                fprintf(stderr, "ERROR: table is a NULL pointer\n");
+            case EMEM:
+                fprintf(stderr, "ERROR: allocation failure\n");
                 break;
-            case EFILE:
+            case ENULL:
+                fprintf(stderr, "ERROR: NULL pointer\n");
+                break;
+            case EIO:
                 fprintf(stderr, "ERROR: file is a NULL pointer\n");
                 break;
             case ETYPE:
@@ -58,8 +61,11 @@ int main(void)
 
     if (table2 == NULL) {
         switch (errnoDT) {
-            case ETABLE:
-                fprintf(stderr, "ERROR: table is a NULL pointer\n");
+            case EMEM:
+                fprintf(stderr, "ERROR: allocation failure\n");
+                break;
+            case ENULL:
+                fprintf(stderr, "ERROR: NULL pointer\n");
                 break;
             case EINEQUALITY:
                 fprintf(stderr, "ERROR: indexes are not ordered properly\n");
@@ -80,10 +86,15 @@ int main(void)
 
     showDT(table2);
 
-    table = mutateDT(table, 0, test);
+    table2 = mutateDT(table2, 0, test);
     table = mutateDT(table, 3, test);
 
-    if (exportDT(table, "output_2a.csv")) {
+    if (exportDT(table, "output_2a1.csv")) {
+        fprintf(stderr, "ERROR: could not open file\n");
+        exit(EXIT_FAILURE);
+    }
+
+    if (exportDT(table2, "output_2a2.csv")) {
         fprintf(stderr, "ERROR: could not open file\n");
         exit(EXIT_FAILURE);
     }

@@ -53,18 +53,20 @@ int main(void)
 
     DataTable_t *table2 = projectDT(table, 3, 6, 10, 19);
 
-	if (table2 == NULL) {
+    if (table2 == NULL) {
         fprintf(stderr, "ERROR: memory allocation failed\n");
         exit(EXIT_FAILURE);
     }
 
     showDT(table2);
 
-    exportDT(table2, "output_2b2.csv");
-
     mutateDT(table2, 1, test);
 
     showDT(table2);
+
+    exportDT(table2, "output_2b2.csv");
+
+    showDT(table);
 
     deinitDT(table);
     deinitDT(table2);

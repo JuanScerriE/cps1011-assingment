@@ -1,7 +1,5 @@
 #include "question_b.h"
 
-#include <ctype.h>
-#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -614,9 +612,6 @@ int showDT(DataTable_t *table)
         SETERRNO(ENULL, 0, 0, 1)
     }
 
-    // TODO(juan): make max have at least a minimum of 10 characters
-    // and that's a minimum.
-
     // since snprintf() reads size - 1 we need 11 to get 10 meaningful characters
     int max = 10 + 1;
     size_t max_rows = 10;
@@ -661,7 +656,7 @@ int showDT(DataTable_t *table)
                 if (snprintf(output, max, "%.2lf", table->cells[i][j].dbl) >= max) {
                     // 1.(2 digit)e(+/-)(4 digits)
                     // 1 + 1 + 2 + 1 + 1 + 4 = 10
-                    snprintf(output, max, "%.*e", max - 8, table->cells[i][j].dbl);
+                    snprintf(output, max, "%.*e", max - 8 - 1, table->cells[i][j].dbl);
                 }
             } else if (table->fields[j].type == STRING) {
                 if (snprintf(output, max, "%s", table->cells[i][j].str) >= max) {
@@ -692,7 +687,7 @@ int showDT(DataTable_t *table)
             if (table->fields[j].type == DOUBLE) {
                 if (snprintf(output, max, "%.2lf",
                              table->cells[table->act_rows - 1][j].dbl) >= max) {
-                    snprintf(output, max, "%.*e", max - 8,
+                    snprintf(output, max, "%.*e", max - 8 - 1,
                              table->cells[table->act_rows - 1][j].dbl);
                 }
             } else if (table->fields[j].type == STRING) {
@@ -733,13 +728,7 @@ DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t 
         SETERRNO(EBOUND, 0, 0, NULL)
     }
 
-    Field_t fields[n - m + 1];
-
-    for (size_t i = m, j = 0; i <= n; i++, j++) {
-        fields[j] = table->fields[i];
-    }
-
-    DataTable_t *projection = init(fields, n - m + 1, y - x + 1);
+    DataTable_t *projection = init(table->fields + m, n - m + 1, y - x + 1);
 
     if (projection == NULL) {
         SETERRNO(EMEM, 0, 0, NULL)
@@ -772,7 +761,24 @@ DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t 
     return projection;
 }
 
-DataTable_t *mutateDT(DataTable_t *table, size_t col, void (*fpt)(Cell_t *, Type_t))
+/* DataTable_t *mutateDT(DataTable_t *table, size_t col, void (*fpt)(Cell_t *, Type_t)) */
+/* { */
+/*     if (table == NULL) { */
+/*         SETERRNO(ENULL, 0, 0, NULL) */
+/*     } */
+
+/*     if (col >= table->max_cols) { */
+/*         SETERRNO(EBOUND, 0, 0, NULL) */
+/*     } */
+
+/*     for (size_t i = 0; i < table->act_rows; i++) { */
+/*         fpt(&(table->cells[i][col]), table->fields[col].type); */
+/*     } */
+
+/*     return table; */
+/* } */
+
+DataTable_t *mutateDT(DataTable_t *table, size_t col, Cell_t (*fpt)(Cell_t, Type_t))
 {
     if (table == NULL) {
         SETERRNO(ENULL, 0, 0, NULL)
@@ -783,10 +789,13 @@ DataTable_t *mutateDT(DataTable_t *table, size_t col, void (*fpt)(Cell_t *, Type
     }
 
     for (size_t i = 0; i < table->act_rows; i++) {
-        fpt(&(table->cells[i][col]), table->fields[col].type);
+        table->cells[i][col] = fpt(table->cells[i][col], table->fields[col].type);
     }
 
     return table;
 }
 
+
 #undef SETERRNO
+
+#undef BLOCK_BUFF_SIZE

@@ -12,16 +12,18 @@ extern size_t erow;
 extern size_t ecol;
 
 typedef enum {
-    EFILE = 0,        // error because: file operation
+    EIO = 0,          // error because: file operation
     ETYPE = 1,        // error because: invalid column data type
     EPARSE = 2,       // error because: parsing failure
     ELEN = 3,         // error because: maximum string length reached
     EESC = 4,         // error because: undefined escape sequence
     EBUFF = 5,        // error because: maximum input buffer size reached
     EMCOL = 6,        // error because: maximum column reached
-    EAROW = 7,        // error because: last active row reached
-    EINEQUALITY = 8,  // error because: m > n or x > y in projectDT
-    ETABLE = 9,       // error because: DataTable_t pointer is NULL
+    EMROW = 7,        // error because: maximum row reached
+    EAROW = 8,        // error because: last active row reached
+    EINEQUALITY = 9,  // error because: m > n or x > y in projectDT
+    ENULL = 10,       // error because: NULL pointer
+    EMEM = 11,        // error because: of allocation error memory
 } Error_t;
 
 extern Error_t errnoDT;
@@ -86,7 +88,7 @@ void deinitDT(DataTable_t *table);
  * Post-condition: if the function successfully loads the csv file it will
  * return 0. Otherwise, it will return 1.
  *
- * Possible erros: ETABLE, EFILE, EBUFF, EMCOL, ETYPE, EPARSE, EESC, ELEN
+ * Possible erros: ETABLE, EFILE, EBUFF, EMCOL, EMROW, ETYPE, EPARSE, EESC, ELEN
  *
  * N.B.: strings must be MAX_STRING_LEN - 1 characters long.
  */
@@ -94,7 +96,7 @@ int loadDT(DataTable_t *table, char *csv_file);
 
 /*
  * Operation: the function serializes a DataTable_t into a .csv file.
- * 
+ *
  * Pre-condition: the table needs to be initialized and the user must have the
  * rights to create a file. (Make sure the file does not already exist because
  * this function is destructive.)
@@ -136,7 +138,7 @@ int showDT(DataTable_t *table);
  * Post-condition: the function will return a valid pointer if successful.
  * Otherwise, it will return a NULL pointer.
  *
- * Possible errors: ETABLE, EINEQUALITY, EMCOL, EAROW, ELEN 
+ * Possible errors: ETABLE, EINEQUALITY, EMCOL, EAROW, ELEN
  */
 DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t y);
 
