@@ -45,6 +45,8 @@ during the first semester.
 
 ## Build Instructions
 
+The minimum required version for `cmake` is `3.10`.
+
 Starting from the root of the directory, execute the following commands.
 
 ```
