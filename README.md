@@ -16,6 +16,7 @@ during the first semester.
 |   |- .clang-format
 |   |- CMakeLists.txt
 |   `- src
+|       |- .clang-format
 |       |- question_a.c
 |       |- question_a.h
 |       |- question_a1_test.c
