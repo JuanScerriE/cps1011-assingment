@@ -44,7 +44,7 @@ typedef struct {
 } Field_t;
 
 typedef struct {
-    Cell_t cells[MAX_COLS][MAX_CELLS_PER_COL];
+    Cell_t cells[MAX_COLS][MAX_CELLS_PER_COL];  // [columns][rows]
     Field_t fields[MAX_COLS];
     size_t max_cols;  // maximum number of columns
     size_t act_rows;  // active number of rows
@@ -61,7 +61,7 @@ typedef struct {
  * Post-condition: the function will return a valid DataTable_t pointer if the
  * function is successful. Otherwise, it will return a NULL pointer.
  *
- * Possible errors: EMCOL, ETABLE, ELEN
+ * Possible errors: EMCOL, EMEM, ELEN
  */
 DataTable_t *initDT(Field_t *fields, size_t size);
 
@@ -88,7 +88,7 @@ void deinitDT(DataTable_t *table);
  * Post-condition: if the function successfully loads the csv file it will
  * return 0. Otherwise, it will return 1.
  *
- * Possible erros: ETABLE, EFILE, EBUFF, EMCOL, EMROW, ETYPE, EPARSE, EESC, ELEN
+ * Possible erros: ENULL, EIO, EBUFF, EMCOL, EMROW, ETYPE, EPARSE, EESC, ELEN
  *
  * N.B.: strings must be MAX_STRING_LEN - 1 characters long.
  */
@@ -107,7 +107,7 @@ int loadDT(DataTable_t *table, char *csv_file);
  * Post-condition: the function will return 0, if writing was successful.
  * Otherwise, the function will return 1.
  *
- * Possible errors: ETABLE, EFILE
+ * Possible errors: ENULL, EIO
  */
 int exportDT(DataTable_t *table, char *csv_file);
 
@@ -122,7 +122,7 @@ int exportDT(DataTable_t *table, char *csv_file);
  * Post-condition: the function will return 0 if successful. Otherwise, the
  * function will return 1.
  *
- * Possible errors: ETABLE
+ * Possible errors: ENULL
  */
 int showDT(DataTable_t *table);
 
@@ -138,7 +138,7 @@ int showDT(DataTable_t *table);
  * Post-condition: the function will return a valid pointer if successful.
  * Otherwise, it will return a NULL pointer.
  *
- * Possible errors: ETABLE, EINEQUALITY, EMCOL, EAROW, ELEN
+ * Possible errors: ENULL, EMEM, EINEQUALITY, EMCOL, EAROW, ELEN
  */
 DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t y);
 
@@ -155,6 +155,8 @@ DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t 
  *
  * Post-condition: the function will return a valid pointer to the modified
  * table if successful. Otherwise, it will return a NULL pointer.
+ *
+ * Possible errors: ENULL, EMCOL
  *
  * N.B.: the user of the library must make sure that the functino provided is
  * safe e.g. checking that any string manipulations keep the string length

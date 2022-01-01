@@ -179,17 +179,17 @@ int loadDT(DataTable_t *table, char *file)
                 empty = 1;
             } else if (ch == ' ' || ch == '\t') {  // only leading white space is ignored
                 // do nothing
-            } else if (ch == '+' || ch == '-' || ch == '.' || isnumber(ch)) {  // double
+            } else if (ch == '+' || ch == '-' || ch == '.' || isdigit(ch)) {  // double
                 char *offset = 0;
                 dtmp = strtod(lbuff + i, &offset);
                 // trailing white space will cause the function to return
-                // an error for doubles.
+                // an error for doubles
                 if (*offset != ',' && *offset != '\n' && *offset != '\0') {
                     seterrno(EPARSE, col, row);
                     fclose(csv);
                     return 1;
                 } else {
-                    i = offset - lbuff - 1;  // -1 because of i++ in for loop
+                    i = offset - lbuff - 1;  // -1 because of i++ in the for loop
                 }
 
                 if (table->fields[col].type == DOUBLE) {
@@ -425,12 +425,6 @@ DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t 
         return NULL;
     }
 
-    /* Field_t fields[n - m + 1]; */
-
-    /* for (size_t i = m, j = 0; i <= n; i++, j++) { */
-    /*     fields[j] = table->fields[i]; */
-    /* } */
-
     DataTable_t *projection = initDT(table->fields + m, n - m + 1);
 
     if (projection == NULL) {
@@ -440,8 +434,8 @@ DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t 
 
     for (size_t i = x, r = 0; i <= y; i++, r++) {
         for (size_t j = m, c = 0; j <= n; j++, c++) {
-            // unions similar to structs are treated as vairables,
-            // so the whole union is copied.
+            // unions similar to structs, they are treated as vairables
+            // so the whole union is copied
             projection->cells[c][r] = table->cells[j][i];
         }
     }
