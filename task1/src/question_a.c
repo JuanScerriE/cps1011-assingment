@@ -12,18 +12,18 @@ size_t init_array(int *arr, const size_t max_size)
     int val;
     char ch;
 
-    // check if stdin is from terminal or through pipping or shell redirection.
+    // check if stdin is from terminal or through pipping or shell redirection
     if (isatty(STDIN_FILENO))
         fprintf(stderr, "Input a list of integers (%d <= x <= %d) (MAX: %lu):\n", INT_MIN,
                 INT_MAX, max_size);
 
     while ((ch = getchar()) != '\n' && count < max_size) {
-        // '-' is considered to make sure that negative integers are catered for.
-        if (isnumber(ch) || ch == '-') {
+        // '-' is considered to make sure that negative integers are catered for
+        if (isdigit(ch) || ch == '-') {
             // ungetc places ch back on stdin
             ungetc(ch, stdin);
 
-            // numbers which are larger or smaller than the range will wrap around.
+            // numbers which are larger or smaller than the range will wrap around
             if (scanf("%d", &val) <= 0) {
                 fprintf(stderr, "ERROR: Invalid scanf conversion\n");
                 break;
@@ -45,8 +45,7 @@ size_t init_array(int *arr, const size_t max_size)
 void display(const int *arr, const size_t size)
 {
     /*
-     * by the very definition of printf,
-     * you will be printing to stdout.
+     * printing to stdout by definition of printf
      */
     printf("{\n\t\"array\": [\n");
 
@@ -65,8 +64,8 @@ void display(const int *arr, const size_t size)
     }
 
     /*
-     * write '\n' on the last line to adhere
-     * to the output of UNIX editors like Vim.
+     * write '\n' on the last line (to adhere
+     * to the output of UNIX editors)
      */
     printf("\n\t]\n}\n");
 }
@@ -93,7 +92,7 @@ size_t frequency(val_freq_t *pairs, const int *arr, size_t size)
         for (size_t j = 0; j < count; j++) {
             if (pairs[j].val == arr[i]) {
                 pairs[j].freq++;
-                // making use of label to avoid extra variable as flag.
+                // making use of label to avoid extra variable as flag
                 goto CONT;
             }
         }

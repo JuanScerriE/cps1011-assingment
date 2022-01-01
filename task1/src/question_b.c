@@ -22,7 +22,7 @@ int main(void)
 
     unsigned int opt;
     int err;                            // to deal with errors raised by scanf
-    int istty = isatty(STDOUT_FILENO);  // to check if stdout is a file or the terminal
+    int istty = isatty(STDOUT_FILENO);  // is stdout a file or the terminal
 
     do {
         /*
