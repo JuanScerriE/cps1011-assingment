@@ -434,7 +434,7 @@ DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t 
 
     for (size_t i = x, r = 0; i <= y; i++, r++) {
         for (size_t j = m, c = 0; j <= n; j++, c++) {
-            // unions similar to structs, they are treated as vairables
+            // unions similar to structs, they are treated as variables
             // so the whole union is copied
             projection->cells[c][r] = table->cells[j][i];
         }
