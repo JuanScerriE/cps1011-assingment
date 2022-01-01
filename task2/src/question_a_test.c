@@ -84,6 +84,8 @@ int main(void)
         exit(EXIT_FAILURE);
     }
 
+	puts("");
+
     showDT(table2);
 
     table2 = mutateDT(table2, 0, test);

@@ -24,6 +24,9 @@ int main(void)
         fprintf(stderr, "Error at column: %lu and row: %lu\n", ecol, erow);
 
         switch (errnoDT) {
+			case EIO:
+				fprintf(stderr, "ERROR: could not open file\n");
+				break;
             case ENULL:
                 fprintf(stderr, "ERROR: table is a NULL pointer\n");
                 break;
@@ -51,6 +54,8 @@ int main(void)
 
     showDT(table);
 
+	puts("");
+
     DataTable_t *table2 = projectDT(table, 3, 6, 10, 19);
 
     if (table2 == NULL) {
@@ -58,15 +63,11 @@ int main(void)
         exit(EXIT_FAILURE);
     }
 
-    showDT(table2);
-
     mutateDT(table2, 1, test);
 
-    showDT(table2);
+	showDT(table2);
 
     exportDT(table2, "output_2b2.csv");
-
-    showDT(table);
 
     deinitDT(table);
     deinitDT(table2);
