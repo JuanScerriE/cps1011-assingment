@@ -615,12 +615,12 @@ int showDT(DataTable_t *table)
     // since snprintf() reads size - 1 we need 11 to get 10 meaningful characters
     int max = 10 + 1;
     size_t max_rows = 10;
-    char output[max];
 
+    char output[max];
     char seps[max];
     char dots[max];
 
-    for (size_t i = 0; i < max; i++) {
+    for (size_t i = 0; i < max - 1; i++) {
         seps[i] = '-';
         dots[i] = '.';
     }
@@ -636,17 +636,17 @@ int showDT(DataTable_t *table)
         }
 
         if (i == table->max_cols - 1) {
-            fprintf(stderr, "%*s\n", max, output);
+            fprintf(stderr, "%*s\n", max - 1, output);
         } else {
-            fprintf(stderr, "%*s\t", max, output);
+            fprintf(stderr, "%*s\t", max - 1, output);
         }
     }
 
     for (size_t i = 0; i < table->max_cols; i++) {
         if (i == table->max_cols - 1) {
-            fprintf(stderr, "%*s\n", max, seps);
+            fprintf(stderr, "%*s\n", max - 1, seps);
         } else {
-            fprintf(stderr, "%*s\t", max, seps);
+            fprintf(stderr, "%*s\t", max - 1, seps);
         }
     }
 
@@ -667,9 +667,9 @@ int showDT(DataTable_t *table)
             }
 
             if (j == table->max_cols - 1) {
-                fprintf(stderr, "%*s\n", max, output);
+                fprintf(stderr, "%*s\n", max - 1, output);
             } else {
-                fprintf(stderr, "%*s\t", max, output);
+                fprintf(stderr, "%*s\t", max - 1, output);
             }
         }
     }
@@ -677,9 +677,9 @@ int showDT(DataTable_t *table)
     if (table->act_rows > max_rows) {
         for (size_t i = 0; i < table->max_cols; i++) {
             if (i == table->max_cols - 1) {
-                fprintf(stderr, "%*s\n", max, dots);
+                fprintf(stderr, "%*s\n", max - 1, dots);
             } else {
-                fprintf(stderr, "%*s\t", max, dots);
+                fprintf(stderr, "%*s\t", max - 1, dots);
             }
         }
 
@@ -700,9 +700,9 @@ int showDT(DataTable_t *table)
             }
 
             if (j == table->max_cols - 1) {
-                fprintf(stderr, "%*s\n", max, output);
+                fprintf(stderr, "%*s\n", max - 1, output);
             } else {
-                fprintf(stderr, "%*s\t", max, output);
+                fprintf(stderr, "%*s\t", max - 1, output);
             }
         }
     }
