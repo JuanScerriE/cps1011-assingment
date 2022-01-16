@@ -156,4 +156,4 @@ DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t 
  */
 DataTable_t *mutateDT(DataTable_t *table, size_t col, Cell_t (*fpt)(Cell_t, Type_t));
 
-#endif /* CPS1011_TASK2_QA_H_ */
+#endif /* CPS1011_TASK2_QB_H_ */
