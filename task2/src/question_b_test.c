@@ -47,6 +47,8 @@ int main(void)
                 break;
         }
 
+		deinitDT(table);
+
         exit(EXIT_FAILURE);
     }
 
