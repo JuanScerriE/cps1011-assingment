@@ -83,6 +83,8 @@ int main(void)
                 break;
         }
 
+		deinitDT(table2);
+
         exit(EXIT_FAILURE);
     }
 
@@ -95,12 +97,16 @@ int main(void)
 
     if (exportDT(table, "output_2a1.csv")) {
         fprintf(stderr, "ERROR: could not open file\n");
-        exit(EXIT_FAILURE);
+		deinitDT(table);
+		deinitDT(table2);
+		exit(EXIT_FAILURE);
     }
 
     if (exportDT(table2, "output_2a2.csv")) {
-        fprintf(stderr, "ERROR: could not open file\n");
-        exit(EXIT_FAILURE);
+        fprintf(stderr, "ERROR: could not open file\n");	
+	    deinitDT(table);
+		deinitDT(table2);
+		exit(EXIT_FAILURE);
     }
 
     deinitDT(table);
