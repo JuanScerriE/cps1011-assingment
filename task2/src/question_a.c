@@ -347,7 +347,7 @@ int showDT(DataTable_t *table)
                 if (snprintf(output, max, "%.2lf", table->cells[j][i].decimal) >= max) {
                     // 1.(2 digits)e(+/-)(4 digits)
                     // 1 + 1 + 2 + 1 + 1 + 4 = 10
-					// max - 8 - 1 <- (-1) because max = 10 + 1 to account for \0
+                    // max - 8 - 1 <- (-1) because max = 10 + 1 to account for \0
                     snprintf(output, max, "%.*e", max - 8 - 1,
                              table->cells[j][i].decimal);
                 }
