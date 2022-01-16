@@ -795,7 +795,6 @@ DataTable_t *mutateDT(DataTable_t *table, size_t col, Cell_t (*fpt)(Cell_t, Type
     return table;
 }
 
-
 #undef SETERRNO
 
 #undef BLOCK_BUFF_SIZE

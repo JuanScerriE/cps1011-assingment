@@ -44,9 +44,7 @@ size_t init_array(int *arr, const size_t max_size)
 
 void display(const int *arr, const size_t size)
 {
-    /*
-     * printing to stdout by definition of printf
-     */
+    // printing to stdout by definition of printf
     printf("{\n\t\"array\": [\n");
 
     if (size > 0) {
