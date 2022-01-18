@@ -761,23 +761,6 @@ DataTable_t *projectDT(DataTable_t *table, size_t m, size_t n, size_t x, size_t 
     return projection;
 }
 
-/* DataTable_t *mutateDT(DataTable_t *table, size_t col, void (*fpt)(Cell_t *, Type_t)) */
-/* { */
-/*     if (table == NULL) { */
-/*         SETERRNO(ENULL, 0, 0, NULL) */
-/*     } */
-
-/*     if (col >= table->max_cols) { */
-/*         SETERRNO(EBOUND, 0, 0, NULL) */
-/*     } */
-
-/*     for (size_t i = 0; i < table->act_rows; i++) { */
-/*         fpt(&(table->cells[i][col]), table->fields[col].type); */
-/*     } */
-
-/*     return table; */
-/* } */
-
 DataTable_t *mutateDT(DataTable_t *table, size_t col, Cell_t (*fpt)(Cell_t, Type_t))
 {
     if (table == NULL) {
