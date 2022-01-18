@@ -92,3 +92,10 @@ E.g.
 task1/build $ ./question_a1_test
 task2/build $ ./question_b_test
 ```
+
+## Testing
+
+For task 2 ensure that example csv files are present in the directory of the
+binaries. Ensure that the names are `test_data_2a.csv` and `test_data_2b.csv`.
+
+Examples are provided in the `test_data` directory.
